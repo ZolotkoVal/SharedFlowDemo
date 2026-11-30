@@ -19,10 +19,13 @@ class DemoViewModel : ViewModel() {
 
     private fun sharedFlowInit() {
         viewModelScope.launch {
+
             for (i in 1..1000) {
                 delay(2000)
+                println("Emitting $i")
                 _sharedFlow.emit(i)
             }
+
         }
     }
 }

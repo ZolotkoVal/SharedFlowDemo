@@ -22,6 +22,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.sharedflowdemo.ui.theme.SharedFlowDemoTheme
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+
 
 
 
@@ -52,13 +56,26 @@ fun MainScreen(
     modifier: Modifier = Modifier,
     sharedFlow: SharedFlow<Int>
 ) {
-    val messages = remember { mutableStateListOf<Int>() }
+    val messages = remember { mutableStateListOf<Int>()
+    }
 
-    LaunchedEffect(sharedFlow) {
-        sharedFlow.collect { value ->
-            messages.add(value)
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+
+
+
+
+
+    LaunchedEffect(sharedFlow, lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            sharedFlow.collect { value ->
+                println("Collecting $value")
+                messages.add(value)
+            }
         }
     }
+
+
 
     LazyColumn(modifier = modifier) {
         items(messages) { value ->
